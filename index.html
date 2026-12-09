@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="우리 집 두 아이의 처음과 한마디">
+<meta property="og:type" content="website">
+<meta property="og:title" content="태태·초초 성장 달력">
+<meta property="og:description" content="우리 집 두 아이의 처음과 한마디">
+<meta property="og:image" content="https://a1093719229-sketch.github.io/growth-calendar/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://a1093719229-sketch.github.io/growth-calendar/">
+<meta name="twitter:card" content="summary_large_image">
 <title>태태·초초 성장 달력</title>
 <style>
 :root{--bg:#fbf8f4;--card:#fff;--ink:#2d2a32;--sub:#8a8390;--line:#ece6df;--tt:#e58a6f;--cc:#6f9be5;--today:#fff1c9}
@@ -59,7 +67,7 @@ footer{margin-top:28px;text-align:center;color:var(--sub);font-size:12px}
 </main>
 <script>
 const BIRTH={'태태':'2026-09-23','초초':'2024-03-31'};
-const BDAY=[['태태','09-23','2026'],['초초','03-31','2024'],['엄마','02-09'],['아빠','08-31']];
+const BDAY=[['태태','09-23','2026'],['초초','03-31','2024'],['마마','02-09'],['파파','08-31']];
 let KR={holidays:{},terms:{}};
 function marks(k){const [y,m,d]=k.split('-'),md=m+'-'+d,a=[];
   for(const [n,b,by] of BDAY)if(b===md&&(!by||+y>=+by)){const t=by?+y-+by:0;a.push({t:'an',s:'🎂',x:by?(t===0?`${n} 태어난 날`:t===1?`${n} 첫 돌`:`${n} ${t}번째 생일`):`${n} 생일`})}
