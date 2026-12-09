@@ -2,7 +2,8 @@
 # 성장달력 앨범의 새 사진을 줄이고(긴 변 1200px) 위치정보를 지운 뒤 GitHub photos/ 폴더에 올린다.
 # 사진 파일 이름: 찍은날짜-시각.jpg  (예: 2026-12-09-102133.jpg)
 set -u
-DIR="${1:-$HOME/storage/shared/Pictures/성장달력}"
+DIR="${1:-$HOME/storage/shared/DCIM/성장달력}"
+[ -d "$DIR" ] || DIR="$HOME/storage/shared/Pictures/성장달력"
 REPO="a1093719229-sketch/growth-calendar"
 TOKEN="$(cat "$HOME/.gc_token" 2>/dev/null)"
 DONE="$HOME/.gc_done"
