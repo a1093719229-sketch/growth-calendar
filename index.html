@@ -37,8 +37,8 @@ h1{font-size:22px;margin:4px 0 2px}
 .sp{background:#fff8ec;border:1px solid #f3e2c4;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 .d.today{background:var(--today)}
 .d.sel{outline:2px solid var(--ink)}
-.d .ph{display:flex;justify-content:center;width:100%;margin-top:2px}.d .ph img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1.5px solid #fff}.d .ph.two img{width:48%}.d .ph.two img+img{margin-left:-18%}
-.dots{display:flex;gap:3px;margin-top:3px}
+.d .ph{display:flex;justify-content:center;width:100%;margin-top:1px}.d .ph img{width:56%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1.5px solid #fff}.d .ph.two img{width:48%}.d .ph.two img+img{margin-left:-18%}
+.dots{display:flex;gap:3px;margin-top:3px;flex:none}
 .dots i{width:7px;height:7px;border-radius:50%}
 .tt{background:var(--tt)}.cc{background:var(--cc)}
 .legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--sub)}
@@ -99,7 +99,8 @@ function cal(){const M=byDay(),y=cur.getFullYear(),mo=cur.getMonth(),first=new D
   for(let d=1;d<=n;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,x=M[k];
     const kids=x?[...new Set([...x.e.map(e=>e.child),...x.p.map(p=>p.child).filter(Boolean)])]:[];
     const img=x&&x.p.length?`<span class="ph${x.p.length>1?' two':''}">${x.p.slice(0,2).map(q=>`<img src="${esc(q.src)}" alt="">`).join('')}</span>`:'';
-    const dots=kids.length&&!img?`<span class="dots">${kids.map(c=>`<i class="${c==='초초'?'cc':'tt'}"></i>`).join('')}</span>`:'';
+    const tk=img?[...new Set(x.e.map(e=>e.child))]:kids;
+    const dots=tk.length?`<span class="dots">${tk.map(c=>`<i class="${c==='초초'?'cc':'tt'}"></i>`).join('')}</span>`:'';
     const mk=marks(k),top=mk[0],lb=top?`<span class="lb ${top.t}">${esc(top.s)}</span>`:'';
     const cls=(x||mk.length?'':' empty')+(KR.holidays[k]?' hol':'')+(new Date(y,mo,d).getDay()===0?' sun':'');
     h+=`<button class="d${cls}${k===todayK?' today':''}${k===sel?' sel':''}" data-k="${k}"><span class="n">${d}</span>${lb}${img}${dots}</button>`}
