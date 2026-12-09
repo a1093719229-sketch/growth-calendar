@@ -24,7 +24,7 @@ h1{font-size:22px;margin:4px 0 2px}
 .d.empty{cursor:default}
 .d.today{background:var(--today)}
 .d.sel{outline:2px solid var(--ink)}
-.d img{width:80%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-top:2px}
+.d img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-top:2px}
 .dots{display:flex;gap:3px;margin-top:3px}
 .dots i{width:7px;height:7px;border-radius:50%}
 .tt{background:var(--tt)}.cc{background:var(--cc)}
@@ -95,8 +95,16 @@ function list(){let es,ps;
 
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);cal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);cal()};
-fetch('data.json?'+Date.now()).then(r=>r.json()).then(j=>{D={entries:j.entries||[],photos:j.photos||[]};
-  if(j.updated)$('#upd').textContent=`마지막 업데이트 ${j.updated}`;cal();list()}).catch(()=>{cal();list()});
+const REPO='a1093719229-sketch/growth-calendar';
+function dirPhotos(){const k='gcPhotos',c=sessionStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c));
+  return fetch(`https://api.github.com/repos/${REPO}/contents/photos`).then(r=>r.ok?r.json():[]).then(a=>{
+    const ps=(Array.isArray(a)?a:[]).map(f=>{const m=/^(\d{4}-\d{2}-\d{2})(?:-[0-9]{6})?(?:-(태태|초초))?\.(jpe?g|png|webp)$/i.exec(f.name);
+      return m?{date:m[1],child:m[2],src:'photos/'+encodeURIComponent(f.name)}:null}).filter(Boolean);
+    sessionStorage.setItem(k,JSON.stringify(ps));return ps}).catch(()=>[])}
+Promise.all([fetch('data.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),dirPhotos()]).then(([j,ps])=>{
+  const seen=new Set((j.photos||[]).map(p=>p.src));
+  D={entries:j.entries||[],photos:[...(j.photos||[]),...ps.filter(p=>!seen.has(p.src))]};
+  if(j.updated)$('#upd').textContent=`마지막 업데이트 ${j.updated}`;cal();list()});
 cal();
 </script>
 </body>

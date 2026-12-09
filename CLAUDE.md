@@ -12,5 +12,6 @@
 5. `main`에 커밋·푸시. 커밋 메시지: "한마디·처음 동기화 YYYY-MM-DD".
 
 ## 사진
-- 엄마가 대화로 보낸 사진만 올린다. 긴 변 1200px, JPEG 품질 80 정도로 줄이고 위치정보(EXIF)를 지운다.
-- `photos/YYYYMMDD-<짧은id>.jpg`, photos 배열에 추가.
+- 엄마 폰(Termux + 매크로드로이드, `phone/` 참고)이 `photos/YYYY-MM-DD-HHMMSS.jpg`로 직접 올린다. 페이지가 GitHub API로 photos 폴더를 읽어 파일 이름의 날짜에 붙인다. data.json에 따로 적을 필요 없다.
+- 이름 끝에 `-태태`·`-초초`를 붙이면 그 아이 표시가 붙는다.
+- 엄마가 대화로 사진을 보내면 같은 규칙으로 줄이고(긴 변 1200px, 품질 80) EXIF를 지워 올린다.
