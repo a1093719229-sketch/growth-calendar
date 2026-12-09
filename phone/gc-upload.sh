@@ -21,7 +21,7 @@ for f in "$DIR"/*; do
     name="$(date -r "$f" +%Y-%m-%d-%H%M%S)"
   fi
   out="$TMP/$name.jpg"
-  magick "$f" -auto-orient -resize '1200x1200>' -strip -quality 80 "$out" || continue
+  magick -quiet "$f" -auto-orient -resize '1200x1200>' -strip -quality 80 "$out" 2>/dev/null || continue
   { printf '{"message":"사진 %s","content":"' "$name"; base64 -w0 "$out"; printf '"}'; } > "$TMP/body.json"
   code=$(curl -s -o "$TMP/resp.json" -w '%{http_code}' -X PUT \
     -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
