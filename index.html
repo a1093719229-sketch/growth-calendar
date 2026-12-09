@@ -24,7 +24,7 @@ h1{font-size:22px;margin:4px 0 2px}
 .d.empty{cursor:default}
 .d.today{background:var(--today)}
 .d.sel{outline:2px solid var(--ink)}
-.d img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-top:2px}
+.d .ph{display:flex;justify-content:center;width:100%;margin-top:2px}.d .ph img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1.5px solid #fff}.d .ph.two img{width:48%}.d .ph.two img+img{margin-left:-18%}
 .dots{display:flex;gap:3px;margin-top:3px}
 .dots i{width:7px;height:7px;border-radius:50%}
 .tt{background:var(--tt)}.cc{background:var(--cc)}
@@ -76,7 +76,7 @@ function cal(){const M=byDay(),y=cur.getFullYear(),mo=cur.getMonth(),first=new D
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=n;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,x=M[k];
     const kids=x?[...new Set([...x.e.map(e=>e.child),...x.p.map(p=>p.child).filter(Boolean)])]:[];
-    const img=x&&x.p.length?`<img src="${esc(x.p[0].src)}" alt="">`:'';
+    const img=x&&x.p.length?`<span class="ph${x.p.length>1?' two':''}">${x.p.slice(0,2).map(q=>`<img src="${esc(q.src)}" alt="">`).join('')}</span>`:'';
     const dots=kids.length&&!img?`<span class="dots">${kids.map(c=>`<i class="${c==='초초'?'cc':'tt'}"></i>`).join('')}</span>`:'';
     h+=`<button class="d${x?'':' empty'}${k===todayK?' today':''}${k===sel?' sel':''}" data-k="${k}">${d}${img}${dots}</button>`}
   $('#grid').innerHTML=h;
