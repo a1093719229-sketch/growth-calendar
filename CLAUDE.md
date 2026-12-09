@@ -1,0 +1,16 @@
+# 가족용 성장 달력 — Claude 작업 지침
+
+양가 가족이 보는 공개 페이지(GitHub Pages). **실제 이름은 쓰지 않는다. 애칭(태태, 초초)만.**
+- 데이터: `data.json` = `{updated:"YYYY-MM-DD", entries:[{id, date:"YYYY-MM-DD", child, kind:"한마디"|"처음", text}], photos:[{date, child?, caption?, src:"photos/<파일>.jpg"}]}`
+- 원본: 「태태 육아기록」 아티팩트 db (slug `2a00ac32-8c5c-47bb-aa44-03aad51d18b3`)의 `notes` 컬렉션.
+
+## 매일 동기화 (예약 작업)
+1. `db_list notes`로 읽고, tags에 `한마디` 또는 `처음`이 있는 것만 고른다.
+2. entries = `{id, date: date 앞 10자리, child, kind: 처음 태그가 있으면 "처음" 아니면 "한마디", text: title(본문이 있으면 " — 본문"을 붙인다)}`. 날짜순 정렬.
+3. 다른 태그의 메모(상담·건강·엄마·원칙 등)는 **절대 옮기지 않는다.**
+4. 지금 data.json의 entries와 같으면 아무것도 하지 않고 끝낸다. 다르면 entries와 updated만 바꾸고 photos는 그대로 둔다. 원본에서 지워진 메모는 여기서도 지운다.
+5. `main`에 커밋·푸시. 커밋 메시지: "한마디·처음 동기화 YYYY-MM-DD".
+
+## 사진
+- 엄마가 대화로 보낸 사진만 올린다. 긴 변 1200px, JPEG 품질 80 정도로 줄이고 위치정보(EXIF)를 지운다.
+- `photos/YYYYMMDD-<짧은id>.jpg`, photos 배열에 추가.

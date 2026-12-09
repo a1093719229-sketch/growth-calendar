@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>태태·초초 성장 달력</title>
+<style>
+:root{--bg:#fbf8f4;--card:#fff;--ink:#2d2a32;--sub:#8a8390;--line:#ece6df;--tt:#e58a6f;--cc:#6f9be5;--today:#fff1c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:4px 0 2px}
+.ages{color:var(--sub);font-size:14px;margin-bottom:16px}
+.ages b{color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav b{font-size:18px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wd{font-size:12px;color:var(--sub);padding:2px 0}
+.wd:first-child{color:#d0685a}
+.d{position:relative;aspect-ratio:1/1.15;border-radius:12px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0 0;overflow:hidden}
+.d.empty{cursor:default}
+.d.today{background:var(--today)}
+.d.sel{outline:2px solid var(--ink)}
+.d img{width:80%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-top:2px}
+.dots{display:flex;gap:3px;margin-top:3px}
+.dots i{width:7px;height:7px;border-radius:50%}
+.tt{background:var(--tt)}.cc{background:var(--cc)}
+.legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--sub)}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+h2{font-size:16px;margin:22px 0 8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.item .meta{font-size:12.5px;color:var(--sub);margin-bottom:2px}
+.tag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;color:#fff;margin-right:4px}
+.item img{width:100%;border-radius:10px;margin-top:6px}
+.none{color:var(--sub);font-size:14px;padding:6px 2px}
+footer{margin-top:28px;text-align:center;color:var(--sub);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>태태·초초 성장 달력</h1>
+  <div class="ages" id="ages"></div>
+  <div class="card">
+    <div class="nav"><button id="prev">이전 달</button><b id="ym"></b><button id="next">다음 달</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i class="tt"></i>태태</span><span><i class="cc"></i>초초</span></div>
+  </div>
+  <h2 id="dayTitle">최근 기록</h2>
+  <div id="list"></div>
+  <footer id="upd"></footer>
+</main>
+<script>
+const BIRTH={'태태':'2026-09-23','초초':'2024-03-31'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date(),todayK=key(now);
+let D={entries:[],photos:[]},cur=new Date(now.getFullYear(),now.getMonth(),1),sel=null;
+
+function age(b){const s=new Date(b+'T00:00'),days=Math.floor((now-s)/864e5);
+  if(days<100)return `${days+1}일째`;
+  let m=(now.getFullYear()-s.getFullYear())*12+now.getMonth()-s.getMonth();if(now.getDate()<s.getDate())m--;
+  return m<24?`${m}개월`:`${Math.floor(m/12)}살 ${m%12}개월`}
+$('#ages').innerHTML=Object.entries(BIRTH).map(([n,b])=>`<b>${n}</b> ${age(b)}`).join(' · ');
+
+const byDay=()=>{const m={};for(const e of D.entries)(m[e.date]=m[e.date]||{e:[],p:[]}).e.push(e);
+  for(const p of D.photos)(m[p.date]=m[p.date]||{e:[],p:[]}).p.push(p);return m};
+
+function cal(){const M=byDay(),y=cur.getFullYear(),mo=cur.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+  $('#ym').textContent=`${y}년 ${mo+1}월`;
+  let h=['일','월','화','수','목','금','토'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,x=M[k];
+    const kids=x?[...new Set([...x.e.map(e=>e.child),...x.p.map(p=>p.child).filter(Boolean)])]:[];
+    const img=x&&x.p.length?`<img src="${esc(x.p[0].src)}" alt="">`:'';
+    const dots=kids.length&&!img?`<span class="dots">${kids.map(c=>`<i class="${c==='초초'?'cc':'tt'}"></i>`).join('')}</span>`:'';
+    h+=`<button class="d${x?'':' empty'}${k===todayK?' today':''}${k===sel?' sel':''}" data-k="${k}">${d}${img}${dots}</button>`}
+  $('#grid').innerHTML=h;
+  $('#grid').querySelectorAll('.d:not(.empty)').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.k?null:b.dataset.k;cal();list()})}
+
+function card(e){const c=e.child==='초초'?'cc':'tt',[,m,d]=e.date.split('-');
+  return `<div class="item"><div class="meta"><span class="tag ${c}">${esc(e.child)}</span>${+m}/${+d} · ${e.kind==='처음'?'처음 했어요':'한마디'}</div>${esc(e.text)}</div>`}
+function pcard(p){const [,m,d]=p.date.split('-');
+  return `<div class="item"><div class="meta">${p.child?`<span class="tag ${p.child==='초초'?'cc':'tt'}">${esc(p.child)}</span>`:''}${+m}/${+d}${p.caption?' · '+esc(p.caption):''}</div><img src="${esc(p.src)}" alt="" loading="lazy"></div>`}
+
+function list(){let es,ps;
+  if(sel){es=D.entries.filter(e=>e.date===sel);ps=D.photos.filter(p=>p.date===sel);const [,m,d]=sel.split('-');$('#dayTitle').textContent=`${+m}월 ${+d}일`}
+  else{es=[...D.entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);ps=[...D.photos].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);$('#dayTitle').textContent='최근 기록'}
+  const all=[...ps.map(p=>({d:p.date,h:pcard(p)})),...es.map(e=>({d:e.date,h:card(e)}))].sort((a,b)=>b.d.localeCompare(a.d));
+  $('#list').innerHTML=all.length?all.map(x=>x.h).join(''):'<div class="none">이날은 기록이 없어요.</div>'}
+
+$('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);cal()};
+$('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);cal()};
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(j=>{D={entries:j.entries||[],photos:j.photos||[]};
+  if(j.updated)$('#upd').textContent=`마지막 업데이트 ${j.updated}`;cal();list()}).catch(()=>{cal();list()});
+cal();
+</script>
+</body>
+</html>
