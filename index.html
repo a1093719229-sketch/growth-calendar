@@ -21,8 +21,12 @@ h1{font-size:22px;margin:4px 0 2px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .wd{font-size:12px;color:var(--sub);padding:2px 0}
 .wd:first-child{color:#d0685a}
-.d{position:relative;aspect-ratio:1/1.15;border-radius:12px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0 0;overflow:hidden}
+.d{position:relative;aspect-ratio:1/1.35;border-radius:12px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0 0;overflow:hidden}
 .d.empty{cursor:default}
+.d.hol .n,.d.sun .n{color:#d0685a}
+.d .lb{font-size:9.5px;line-height:1.25;color:var(--sub);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.d .lb.hl{color:#d0685a}.d .lb.an{color:#c0603f;font-weight:600}
+.sp{background:#fff8ec;border:1px solid #f3e2c4;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 .d.today{background:var(--today)}
 .d.sel{outline:2px solid var(--ink)}
 .d .ph{display:flex;justify-content:center;width:100%;margin-top:2px}.d .ph img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1.5px solid #fff}.d .ph.two img{width:48%}.d .ph.two img+img{margin-left:-18%}
@@ -55,6 +59,15 @@ footer{margin-top:28px;text-align:center;color:var(--sub);font-size:12px}
 </main>
 <script>
 const BIRTH={'태태':'2026-09-23','초초':'2024-03-31'};
+const BDAY=[['태태','09-23','2026'],['초초','03-31','2024'],['엄마','02-09'],['아빠','08-31']];
+let KR={holidays:{},terms:{}};
+function marks(k){const [y,m,d]=k.split('-'),md=m+'-'+d,a=[];
+  for(const [n,b,by] of BDAY)if(b===md&&(!by||+y>=+by)){const t=by?+y-+by:0;a.push({t:'an',s:'🎂',x:by?(t===0?`${n} 태어난 날`:t===1?`${n} 첫 돌`:`${n} ${t}번째 생일`):`${n} 생일`})}
+  const dd=Math.round((new Date(k+'T00:00')-new Date(BIRTH['태태']+'T00:00'))/864e5)+1;
+  if(dd===100||dd===200)a.push({t:'an',s:dd+'일',x:`태태 ${dd}일`});
+  for(const h of KR.holidays[k]||[])a.push({t:'hl',s:h.replace(/^대체공휴일.*/,'대체휴일'),x:h});
+  if(KR.terms[k])a.push({t:'tm',s:KR.terms[k],x:'절기 · '+KR.terms[k]});
+  return a}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -79,7 +92,9 @@ function cal(){const M=byDay(),y=cur.getFullYear(),mo=cur.getMonth(),first=new D
     const kids=x?[...new Set([...x.e.map(e=>e.child),...x.p.map(p=>p.child).filter(Boolean)])]:[];
     const img=x&&x.p.length?`<span class="ph${x.p.length>1?' two':''}">${x.p.slice(0,2).map(q=>`<img src="${esc(q.src)}" alt="">`).join('')}</span>`:'';
     const dots=kids.length&&!img?`<span class="dots">${kids.map(c=>`<i class="${c==='초초'?'cc':'tt'}"></i>`).join('')}</span>`:'';
-    h+=`<button class="d${x?'':' empty'}${k===todayK?' today':''}${k===sel?' sel':''}" data-k="${k}">${d}${img}${dots}</button>`}
+    const mk=marks(k),top=mk[0],lb=top?`<span class="lb ${top.t}">${esc(top.s)}</span>`:'';
+    const cls=(x||mk.length?'':' empty')+(KR.holidays[k]?' hol':'')+(new Date(y,mo,d).getDay()===0?' sun':'');
+    h+=`<button class="d${cls}${k===todayK?' today':''}${k===sel?' sel':''}" data-k="${k}"><span class="n">${d}</span>${lb}${img}${dots}</button>`}
   $('#grid').innerHTML=h;
   $('#grid').querySelectorAll('.d:not(.empty)').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.k?null:b.dataset.k;cal();list()})}
 
@@ -91,8 +106,9 @@ function pcard(p){const [,m,d]=p.date.split('-');
 function list(){let es,ps;
   if(sel){es=D.entries.filter(e=>e.date===sel);ps=D.photos.filter(p=>p.date===sel);const [,m,d]=sel.split('-');$('#dayTitle').textContent=`${+m}월 ${+d}일`}
   else{es=[...D.entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);ps=[...D.photos].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);$('#dayTitle').textContent='최근 기록'}
+  const sp=sel?marks(sel).map(a=>`<div class="sp">${a.t==='an'&&a.s!=='🎂'?'🎉':a.t==='an'?'🎂':a.t==='hl'?'🇰🇷':'🌿'} ${esc(a.x)}</div>`).join(''):'';
   const all=[...ps.map(p=>({d:p.date,h:pcard(p)})),...es.map(e=>({d:e.date,h:card(e)}))].sort((a,b)=>b.d.localeCompare(a.d));
-  $('#list').innerHTML=all.length?all.map(x=>x.h).join(''):'<div class="none">이날은 기록이 없어요.</div>'}
+  $('#list').innerHTML=sp+(all.length?all.map(x=>x.h).join(''):(sp?'':'<div class="none">이날은 기록이 없어요.</div>'))}
 
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);cal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);cal()};
@@ -102,6 +118,7 @@ function dirPhotos(){const k='gcPhotos',c=sessionStorage.getItem(k);if(c)return 
     const ps=(Array.isArray(a)?a:[]).map(f=>{const m=/^(\d{4}-\d{2}-\d{2})(?:-[0-9]{6})?(?:-(태태|초초))?\.(jpe?g|png|webp)$/i.exec(f.name);
       return m?{date:m[1],child:m[2],src:'photos/'+encodeURIComponent(f.name)}:null}).filter(Boolean);
     sessionStorage.setItem(k,JSON.stringify(ps));return ps}).catch(()=>[])}
+fetch('kr.json').then(r=>r.json()).then(j=>{KR=j;cal();if(sel)list()}).catch(()=>{});
 Promise.all([fetch('data.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),dirPhotos()]).then(([j,ps])=>{
   const seen=new Set((j.photos||[]).map(p=>p.src));
   D={entries:j.entries||[],photos:[...(j.photos||[]),...ps.filter(p=>!seen.has(p.src))]};

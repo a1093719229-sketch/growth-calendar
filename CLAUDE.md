@@ -15,3 +15,8 @@
 - 엄마 폰(Termux + 매크로드로이드, `phone/` 참고)이 `photos/YYYY-MM-DD-HHMMSS.jpg`로 직접 올린다. 페이지가 GitHub API로 photos 폴더를 읽어 파일 이름의 날짜에 붙인다. data.json에 따로 적을 필요 없다.
 - 이름 끝에 `-태태`·`-초초`를 붙이면 그 아이 표시가 붙는다.
 - 엄마가 대화로 사진을 보내면 같은 규칙으로 줄이고(긴 변 1200px, 품질 80) EXIF를 지워 올린다.
+
+## 기념일·공휴일·절기
+- 생일(태태 09-23, 초초 03-31, 엄마 02-09, 아빠 08-31)과 태태 100일·200일은 index.html의 `BDAY`·`marks()`에서 계산한다.
+- 공휴일·대체공휴일·24절기는 `kr.json`(2026~2030). `python3 tools/kr.py`로 만든다(pip: korean-lunar-calendar, ephem).
+- 선거일·임시공휴일은 규칙으로 안 나온다. 발표되면 tools/kr.py의 HOLI_EXTRA에 넣고 다시 만든다. 2030년 이후도 Y1을 늘려 다시 만든다.
