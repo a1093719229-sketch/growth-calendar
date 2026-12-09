@@ -8,9 +8,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="태태·초초 성장 달력">
 <meta property="og:description" content="우리 집 두 아이의 처음과 한마디">
-<meta property="og:image" content="https://a1093719229-sketch.github.io/growth-calendar/og.png">
+<meta property="og:image" content="https://taetaechocho.github.io/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:url" content="https://a1093719229-sketch.github.io/growth-calendar/">
+<meta property="og:url" content="https://taetaechocho.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <title>태태·초초 성장 달력</title>
 <style>
@@ -120,7 +120,7 @@ function list(){let es,ps;
 
 $('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);cal()};
 $('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);cal()};
-const REPO='a1093719229-sketch/growth-calendar';
+const REPO='taetaechocho/taetaechocho.github.io';
 function dirPhotos(){const k='gcPhotos',c=sessionStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c));
   return fetch(`https://api.github.com/repos/${REPO}/contents/photos`).then(r=>r.ok?r.json():[]).then(a=>{
     const ps=(Array.isArray(a)?a:[]).map(f=>{const m=/^(\d{4}-\d{2}-\d{2})(?:-[0-9]{6})?(?:-(태태|초초))?\.(jpe?g|png|webp)$/i.exec(f.name);

@@ -4,7 +4,7 @@
 set -u
 DIR="${1:-$HOME/storage/shared/DCIM/성장달력}"
 [ -d "$DIR" ] || DIR="$HOME/storage/shared/Pictures/성장달력"
-REPO="a1093719229-sketch/growth-calendar"
+REPO="taetaechocho/taetaechocho.github.io"
 TOKEN="$(cat "$HOME/.gc_token" 2>/dev/null)"
 DONE="$HOME/.gc_done"
 TMP="$HOME/.gc_tmp"; mkdir -p "$TMP"; touch "$DONE"
